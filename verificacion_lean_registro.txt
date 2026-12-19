@@ -1,0 +1,19 @@
+﻿=== VERIFICACION SERIAL LEAN 4.36.0 + MATHLIB — TEOREMA #1565 DE MILO (cierre_hipotenusa_no_cuadrada_d_2mod3_y_salto_d13_d73_soporte_compuesto_c2_8_164) ===
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+--- [1/2] Compilacion de Teorema1565HipotenusaNoCuadrada.lean ---
+'MILO.Teorema1565.cierre_hipotenusa_no_cuadrada_d_2mod3_y_salto_d13_d73_soporte_compuesto_c2_8_164' depends on axioms: [propext,
+ Quot.sound]
+EXIT_CODE_1=0
+
+--- [2/2] Compilacion de Teorema1565HipotenusaNoCuadradaVerificado.lean ---
+'MILO.Teorema1565Verificado.cierre_hipotenusa_no_cuadrada_d_2mod3_y_salto_d13_d73_soporte_compuesto_c2_8_164' depends on axioms: [propext,
+ Quot.sound]
+'MILO.Teorema1565Verificado.identidades_enlace_soporte_compuesto_1565' depends on axioms: [propext]
+'MILO.Teorema1565Verificado.dicotomia_exclusiva_mod3_y_coprimalidad_y_1565' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema1565Verificado.testigos_optimalidad_d13_y_d73_1565' depends on axioms: [propext]
+'MILO.Teorema1565Verificado.necesidad_hipotesis_1565' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1565Verificado.teorema_1565_maestro' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_2=0
+
+LEAN_ACTIVOS: 0

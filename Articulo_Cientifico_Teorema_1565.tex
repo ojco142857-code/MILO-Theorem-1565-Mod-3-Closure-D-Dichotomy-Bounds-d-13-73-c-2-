@@ -1,0 +1,171 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{164mm}
+\setlength{\oddsidemargin}{-2.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\textheight}{244mm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+\newenvironment{proof}[1][Demostración]{\par\noindent\textbf{#1.}\ }{\hfill$\square$\par\medskip}
+
+\title{\textbf{Cierre Incondicional de $d \equiv 2 \pmod 3$, Dicotomía $D \bmod 3$ y Saltos Óptimos $d \ge 13$ y $d \ge 73$ en la Hipotenusa No Cuadrada de Soporte Compuesto ($c = 2$, $N_3$)}\\[6pt]
+\large Teorema \#1565 del Índice Maestro de MILO (\path{cierre_hipotenusa_no_cuadrada_d_2mod3_y_salto_d13_d73_soporte_compuesto_c2_8_164})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{Honda, Tolima, 18 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Se presenta y certifica formalmente en Lean~4.36.0 + Mathlib el \textbf{Teorema~\#1565 del Índice Maestro de MILO} (\path{cierre_hipotenusa_no_cuadrada_d_2mod3_y_salto_d13_d73_soporte_compuesto_c2_8_164}), originado en la Sección~8.164 (\path{FORMAL_N3/HipotenusaNoCuadrada_SoporteCompuesto_8_164.lean}) dentro del análisis de centros triprimos $N_3$ para el problema $9/9$ estrictamente positivo de cuadrados mágicos $3 \times 3$ de cuadrados perfectos. En un soporte compuesto impar $D = u v$ con $v = u + 2\delta$, $u$ impar, $2 \mid \delta$, $H = (u + \delta)^2 + \delta^2 = d y^2$, $C = 2\delta(u + \delta)$ y $\neg(3 \mid D)$, el teorema demuestra de forma incondicional: (i)~$H \equiv 1 \pmod 3$, $d \equiv 1 \pmod 3$ y el cierre completo de todo $d \equiv 2 \pmod 3$; (ii)~la divisibilidad $3 \mid C$ y $9 \mid C^2$ junto con la dicotomía exacta $D \equiv 1 \pmod 3 \iff 3 \mid \delta$ y $D \equiv 2 \pmod 3 \iff 3 \mid (u + \delta)$; y (iii)~los saltos óptimos módulo~$24$: $d \equiv 13 \pmod{24}$ ($13 \le d$) cuando $\delta \equiv 2 \pmod 4$, y $d \equiv 1 \pmod{24}$ ($73 \le d$ para $1 < d$, $d \ne 25, 49$) cuando $4 \mid \delta$. Acompañan al extracto puro cinco motores estructurales certificados en Lean~4 y verificados en SymPy, incluyendo la terna pitagórica $D^2 + C^2 = H^2$, la coprimalidad $y \bmod 6 \in \{1, 5\}$, los testigos exactos de optimalidad en $d = 13$ y $d = 73$ y las pruebas de necesidad de $\neg(3 \mid D)$, $d \ne 25$ y $d \ne 49$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados mágicos $3 \times 3$ de cuadrados perfectos, Nivel~3 ($N_3$), hipotenusa no cuadrada, soporte compuesto $c = 2$, dicotomía módulo~$3$, congruencias módulo~$24$, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El proyecto \textbf{MILO} investiga el problema $9/9$ estrictamente positivo de cuadrados mágicos $3 \times 3$ cuyas nueve entradas son cuadrados perfectos positivos distintos $+z^2 > 0$ ($z \in \mathbb{Z}_{>0}$), primitivos y con las ocho sumas mágicas iguales. Con los Niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) cerrados, la Sección~8.164 ataca en el Nivel~3 ($N_3$, centros triprimos $E = p^a q^b r^c$) la rama de hipotenusa no cuadrada en soporte compuesto impar $D = u v$ ($c = 2$), donde $v = u + 2\delta$ ($\delta$ par), $H = (u + \delta)^2 + \delta^2 = d y^2$ y $C = 2\delta(u + \delta)$. Como todo factor primo impar de $E$ satisface $p \equiv 1 \pmod 4$ y en $N_3$ se tiene $\neg(3 \mid D)$, la aritmética módulo~$3$ y módulo~$8$ impone obstrucciones globales sobre la parte libre de cuadrados $d$ de la hipotenusa $H$.
+
+\begin{theorem}[Teorema \#1565 de MILO]
+Sean $u, v, \delta, D, H, d, y, C \in \mathbb{N}$ tales que $u \equiv 1 \pmod 2$, $2 \mid \delta$, $v = u + 2\delta$, $D = u v$, $H = (u + \delta)^2 + \delta^2$, $H = d y^2$, $C = 2\delta(u + \delta)$ y $\neg(3 \mid D)$. Entonces se cumplen simultáneamente:
+\begin{enumerate}
+  \item $H \equiv 1 \pmod 3$, $d \equiv 1 \pmod 3$ y $(d \equiv 2 \pmod 3 \implies \bot)$;
+  \item $(3 \mid \delta \lor 3 \mid (u + \delta))$, $3 \mid C$ y $9 \mid C^2$;
+  \item $(D \equiv 1 \pmod 3 \iff 3 \mid \delta)$ y $(D \equiv 2 \pmod 3 \iff 3 \mid (u + \delta))$;
+  \item si $\delta \equiv 2 \pmod 4$, entonces $d \equiv 13 \pmod{24}$ y $13 \le d$;
+  \item si $4 \mid \delta$, entonces $d \equiv 1 \pmod{24}$, y si además $1 < d$, $d \ne 25$ y $d \ne 49$, entonces $73 \le d$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Delimitación honesta del alcance.}
+El Teorema~\#1565 y los cinco motores certificados en este paquete cierran de manera incondicional toda la clase $d \equiv 2 \pmod 3$ en soporte compuesto bajo $\neg(3 \mid D)$, establecen la dicotomía exacta $D \bmod 3$, la coprimalidad de $y$ con $6$ y los saltos óptimos $d \ge 13$ ($\delta \equiv 2 \pmod 4$) y $d \ge 73$ ($4 \mid \delta$). Este resultado es una pieza estructural de la Sección~8.164 en $N_3$, pero no cierra por sí solo el Nivel~3 global ($N_3$), ni el problema $8/9$, ni un segundo $7/9$ distinto de \path{AB1}, ni el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$), los cuales permanecen abiertos.
+
+\section{Motores algebraicos: enlace pitagórico, dicotomía mod 3 y saltos mod 24}
+
+\begin{proposition}[Motor 1 — Identidades de enlace y terna pitagórica $(D, C, H)$]
+Para cualesquiera $u, v, \delta, D, H, C \in \mathbb{N}$ con $v = u + 2\delta$, $D = u v$, $H = (u + \delta)^2 + \delta^2$ y $C = 2\delta(u + \delta)$, se cumplen las cuatro identidades exactas:
+\[
+D + \delta^2 = (u + \delta)^2, \qquad H = D + 2\delta^2, \qquad 2 H = u^2 + v^2, \qquad D^2 + C^2 = H^2.
+\]
+\end{proposition}
+
+\begin{proof}
+Sustituyendo $v = u + 2\delta$: $D + \delta^2 = u(u + 2\delta) + \delta^2 = u^2 + 2 u \delta + \delta^2 = (u + \delta)^2$, y por tanto $H = (u + \delta)^2 + \delta^2 = D + 2\delta^2$. Asimismo $u^2 + (u + 2\delta)^2 = 2 u^2 + 4 u \delta + 4\delta^2 = 2((u + \delta)^2 + \delta^2) = 2 H$. Finalmente, con $A = u + \delta$ y $B = \delta$, se tiene $D = A^2 - B^2$, $C = 2 A B$ y $H = A^2 + B^2$, de donde $D^2 + C^2 = (A^2 - B^2)^2 + (2 A B)^2 = (A^2 + B^2)^2 = H^2$.
+\end{proof}
+
+\begin{proposition}[Motor 2 — Exclusividad mutua mod 3 y coprimalidad de $y$ con $6$]
+Bajo las hipótesis del Teorema~\#1565 se verifican:
+\[
+(D \bmod 3 \in \{1, 2\}), \qquad \neg\bigl(3 \mid \delta \land 3 \mid (u + \delta)\bigr), \qquad 2 \nmid y \;\land\; 3 \nmid y,
+\]
+de donde $y \bmod 6 \in \{1, 5\}$, y en particular $1 < y \implies 5 \le y$.
+\end{proposition}
+
+\begin{proof}
+Todo cuadrado natural satisface $n^2 \bmod 3 \in \{0, 1\}$. De $D + \delta^2 = (u + \delta)^2$ y $3 \nmid D$ se sigue que $(u + \delta)^2$ y $\delta^2$ no pueden ser ambos congruentes con $0 \pmod 3$ ni ambos con $1 \pmod 3$; en consecuencia, exactamente uno de ellos es divisible por $3$ y el otro es $1 \pmod 3$. Esto produce simultáneamente $H = (u + \delta)^2 + \delta^2 \equiv 1 \pmod 3$, $\neg(3 \mid \delta \land 3 \mid (u + \delta))$, $3 \mid C = 2\delta(u + \delta)$ y la dicotomía exacta $D \equiv 1 \pmod 3 \iff 3 \mid \delta$ y $D \equiv 2 \pmod 3 \iff 3 \mid (u + \delta)$. Como $H = d y^2 \equiv 1 \pmod 3$, resulta $3 \nmid y$ y $y^2 \equiv 1 \pmod 3$, luego $d \equiv 1 \pmod 3$. Por otro lado, como $u$ es impar y $\delta = 2 m$ es par, $u + \delta$ es impar, luego $H = (u + \delta)^2 + 4 m^2 \equiv 1 + 4 m^2 \pmod 8$ es impar; de $H = d y^2$ se sigue $2 \nmid y$, luego $y \bmod 6 \in \{1, 5\}$ y $y^2 \equiv 1 \pmod 8$, lo que fuerza $d \equiv H \equiv 1 + 4 m^2 \pmod 8$. Combinando $d \equiv 1 \pmod 3$ con $d \equiv 5 \pmod 8$ (si $\delta \equiv 2 \pmod 4$, es decir $m$ impar) resulta $d \equiv 13 \pmod{24}$ ($13 \le d$); y con $d \equiv 1 \pmod 8$ (si $4 \mid \delta$, es decir $m$ par) resulta $d \equiv 1 \pmod{24}$, cuyo menor valor $> 1$ distinto de $25$ y $49$ es $73$.
+\end{proof}
+
+\section{Optimalidad estricta en $d = 13$ y $d = 73$ y necesidad de hipótesis}
+
+La Tabla~\ref{tab:testigos1565} reúne los cinco testigos aritméticos exactos formalizados en los Motores~3 y~4 (\path{testigos_optimalidad_d13_y_d73_1565} y \path{necesidad_hipotesis_1565}) y verificados independientemente en SymPy (\path{PRUEBAS/verificar_teorema_1565_sympy.py}). Además, una auditoría exhaustiva sobre los $528$ pares con $1 \le u \le 99$ impar, $2 \le \delta \le 48$ par y $3 \nmid D$ confirmó una partición simétrica exacta: $264$ casos con $D \equiv 1 \pmod 3$ y $264$ con $D \equiv 2 \pmod 3$; $264$ casos con $d \equiv 13 \pmod{24}$ (mínimo observado $13$) y $264$ con $d \equiv 1 \pmod{24}$ (mínimo $> 1$ libre de cuadrados observado $73$).
+
+\begin{table}[ht]
+\centering
+\caption{Testigos exactos de optimalidad ($d = 13, 73$) y necesidad ($\neg(3 \mid D)$, $d \ne 25$, $d \ne 49$).}
+\label{tab:testigos1565}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{0.27\linewidth} r r r r r r r l}
+\hline
+\textbf{Propiedad} & $u$ & $\delta$ & $v$ & $D$ & $H$ & $d$ & $y$ & \textbf{Verificación clave} \\
+\hline
+Optimalidad $d = 13$ ($\delta \equiv 2$) & 1 & 2 & 5 & 5 & 13 & 13 & 1 & $5^2 + 12^2 = 13^2$, $d \equiv 13 \pmod{24}$ \\
+Optimalidad $d = 73$ ($4 \mid \delta$) & 29 & 12 & 53 & 1537 & 1825 & 73 & 5 & $1537^2 + 984^2 = 1825^2 = (73 \cdot 5^2)^2$ \\
+Necesidad de $\neg(3 \mid D)$ & 3 & 2 & 7 & 21 & 29 & 29 & 1 & $3 \mid D$, $d = 29 \equiv 2 \pmod 3$, $3 \nmid 20$ \\
+Necesidad de $d \ne 25$ ($4 \mid \delta$) & 47 & 16 & 79 & 3713 & 4225 & 25 & 13 & $3 \nmid D$, $4225 = 25 \cdot 13^2$, $d = 25 < 73$ \\
+Necesidad de $d \ne 49$ ($4 \mid \delta$) & 49 & 56 & 161 & 7889 & 14161 & 49 & 17 & $3 \nmid D$, $14161 = 49 \cdot 17^2$, $d = 49 < 73$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{Impacto directo sobre los candidatos $d < 100$ en soporte compuesto}
+
+En el Nivel~3 ($N_3$), la parte libre de cuadrados $d$ de una hipotenusa $H = (u + \delta)^2 + \delta^2 = d y^2$ impar es un producto de primos impares congruentes con $1 \pmod 4$ (por ser divisor de una suma de dos cuadrados coprimos). La Tabla~\ref{tab:impacto1565} detalla el efecto exacto del Teorema~\#1565 sobre los diez primeros valores libres de cuadrados mayores que $1$ admisibles a priori ($5, 13, 17, 29, 37, 41, 53, 61, 65, 73$): seis de ellos ($5, 17, 29, 41, 53, 65$) quedan **cerrados incondicionalmente en ambas ramas** por $d \equiv 2 \pmod 3$, y en la rama $4 \mid \delta$ quedan cerrados además $13, 37$ y $61$ (pues $d \equiv 13 \pmod{24}$), forzando el salto directo hasta $d = 73$.
+
+\begin{table}[ht]
+\centering
+\caption{Efecto del Teorema~\#1565 sobre los diez primeros valores libres de cuadrados $d > 1$ con factores $p \equiv 1 \pmod 4$.}
+\label{tab:impacto1565}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r c c c l l}
+\hline
+$d$ & $d \bmod 3$ & $d \bmod 8$ & $d \bmod 24$ & Rama $\delta \equiv 2 \pmod 4$ & Rama $4 \mid \delta$ \\
+\hline
+$5$  & $2$ & $5$ & $5$  & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) \\
+$13$ & $1$ & $5$ & $13$ & Admisible (umbral óptimo) & \textbf{Cerrado} ($d \not\equiv 1 \pmod{24}$) \\
+$17$ & $2$ & $1$ & $17$ & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) \\
+$29$ & $2$ & $5$ & $5$  & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) \\
+$37$ & $1$ & $5$ & $13$ & Admisible ($d \equiv 13 \pmod{24}$) & \textbf{Cerrado} ($d \not\equiv 1 \pmod{24}$) \\
+$41$ & $2$ & $1$ & $17$ & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) \\
+$53$ & $2$ & $5$ & $5$  & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) \\
+$61$ & $1$ & $5$ & $13$ & Admisible ($d \equiv 13 \pmod{24}$) & \textbf{Cerrado} ($d \not\equiv 1 \pmod{24}$) \\
+$65$ & $2$ & $1$ & $17$ & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) & \textbf{Cerrado} ($d \equiv 2 \pmod 3$) \\
+$73$ & $1$ & $1$ & $1$  & \textbf{Cerrado} ($d \not\equiv 13 \pmod{24}$) & Admisible (umbral óptimo) \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+Ambos módulos fueron compilados en serie bajo Lean~4.36.0 + Mathlib (\path{LEAN_NUM_THREADS=1}, \path{-j 1}), con \path{EXIT_CODE = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}. La Tabla~\ref{tab:lean1565} resume todas las declaraciones certificadas y los axiomas reportados por \texttt{\#print axioms}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondencia formal en Lean~4.36.0 + Mathlib para el Teorema~\#1565 de MILO.}
+\label{tab:lean1565}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.35\linewidth} p{0.33\linewidth} p{0.25\linewidth}}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\texttt{\#print axioms})} \\
+\hline
+\path{MILO.Teorema1565.cierre_hipotenusa_no_cuadrada_d_2mod3_y_salto_d13_d73_soporte_compuesto_c2_8_164} & Extracto puro del Teorema~\#1565 & \texttt{[propext, Quot.sound]} \\
+\path{identidades_enlace_soporte_compuesto_1565} & $D + \delta^2 = (u + \delta)^2$, $D^2 + C^2 = H^2$ & \texttt{[propext]} \\
+\path{dicotomia_exclusiva_mod3_y_coprimalidad_y_1565} & Exclusividad mod~$3$ y $y \bmod 6 \in \{1, 5\}$ & \texttt{[propext, Quot.sound]} \\
+\path{testigos_optimalidad_d13_y_d73_1565} & Optimalidad exacta en $d = 13$ y $d = 73$ & \texttt{[propext]} \\
+\path{necesidad_hipotesis_1565} & Necesidad de $\neg(3 \mid D)$, $d \ne 25$, $d \ne 49$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{teorema_1565_maestro} & Integración unificada de los cinco motores & \texttt{[propext, Quot.sound]} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{milo-8164}
+G.~A.~Rojas Avilés, \emph{Módulo formal \path{FORMAL_N3/HipotenusaNoCuadrada_SoporteCompuesto_8_164.lean} (líneas 78--202, Sección~8.164)}, Repositorio MILO, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-indice}
+G.~A.~Rojas Avilés, \emph{Índice Maestro Inmutable de Teoremas de MILO (\path{INDICE_TEOREMAS_MILO.md}, Teorema~\#1565)}, MILO, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-cuaderno}
+G.~A.~Rojas Avilés, \emph{Cuaderno Acumulativo de Investigación MILO y Cuaderno de Teoremas MILO}, ediciones fechadas en \path{PDF/}, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-demo1565}
+G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema~\#1565 de MILO (\path{Demostracion_Completa_Teorema_1565.pdf})}, documento adjunto en este paquete, Honda, Tolima, Colombia, 2026.
+\end{thebibliography}
+
+\end{document}
